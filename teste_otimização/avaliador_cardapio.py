@@ -10,13 +10,13 @@ import pandas as pd
 
 MEAL_NAMES = {
     "desjejum": "Desjejum",
+    "cafe da manha": "Desjejum",
     "almoco": "Almoco",
     "janta": "Janta",
 }
-MEAL_ORDER = ("Desjejum", "Almoco", "Janta")
+BREAKFAST_MEAL_KEYS = {"desjejum", "cafe da manha"}
 NO_SCORE_CATEGORIES = {"salada_1", "salada_2", "salada_3"}
 SOY_SPECIFICATIONS = {"pts moida", "pts em cubos", "massa com pts"}
-WEEKDAYS = ("seg", "ter", "qua", "qui", "sex", "sab", "dom")
 
 COTA_MENSAL_PRODUTO_CARNE = {
     "file de merluza": (1, 1),
@@ -107,6 +107,82 @@ def load_catalog(path: str | Path) -> pd.DataFrame:
     return catalog
 
 
+def load_preference_scores(path: str | Path) -> pd.DataFrame:
+    scores = pd.read_csv(path, encoding="utf-8-sig")
+    required = {
+        "area",
+        "categoria",
+        "item",
+        "grupo_dml",
+        "coeficiente_dml",
+        "P",
+        "origem_preferencia",
+    }
+    missing = sorted(required - set(scores.columns))
+    if missing:
+        raise ValueError(f"Colunas obrigatórias ausentes nos escores DML: {missing}")
+
+    scores = scores.copy()
+    scores["area"] = scores["area"].map(normalize)
+    if not scores["area"].isin({"area1", "area2"}).all():
+        raise ValueError("A coluna area dos escores DML deve conter area1 ou area2.")
+    scores["_categoria_key"] = scores["categoria"].map(normalize)
+    scores["_item_key"] = scores["item"].map(normalize)
+    scores["P"] = pd.to_numeric(scores["P"], errors="coerce")
+    if scores["P"].isna().any() or not scores["P"].between(1, 10).all():
+        raise ValueError("Todos os escores P precisam ser numéricos e estar entre 1 e 10.")
+    if scores.duplicated(["area", "_categoria_key", "_item_key"]).any():
+        raise ValueError("Há escores DML duplicados para a mesma área, categoria e item.")
+    if not scores["origem_preferencia"].isin({"dml", "imputado_neutro"}).all():
+        raise ValueError("origem_preferencia deve ser dml ou imputado_neutro.")
+
+    scores["coeficiente_dml"] = pd.to_numeric(
+        scores["coeficiente_dml"], errors="coerce"
+    )
+    is_dml = scores["origem_preferencia"] == "dml"
+    if scores.loc[is_dml, "coeficiente_dml"].isna().any():
+        raise ValueError("Itens com origem dml precisam ter coeficiente numérico.")
+    if scores.loc[~is_dml, "coeficiente_dml"].notna().any():
+        raise ValueError("Itens imputados não podem apresentar coeficiente DML.")
+    if not scores.loc[~is_dml, "P"].eq(5.5).all():
+        raise ValueError("Itens imputados precisam usar a pontuação neutra 5.5.")
+    return scores
+
+
+def apply_preference_scores(
+    catalog: pd.DataFrame,
+    scores: pd.DataFrame,
+    area: str,
+) -> pd.DataFrame:
+    area_key = normalize(area)
+    if area_key not in {"area1", "area2"}:
+        raise ValueError("Área deve ser area1 ou area2.")
+
+    area_scores = scores[scores["area"] == area_key]
+    score_by_item = {
+        (row["_categoria_key"], row["_item_key"]): row
+        for _, row in area_scores.iterrows()
+    }
+    catalog_keys = list(zip(catalog["_categoria_key"], catalog["_item_key"]))
+    missing = sorted(set(catalog_keys) - set(score_by_item))
+    if missing:
+        raise ValueError(
+            f"Faltam escores DML para {len(missing)} itens do catálogo em {area_key}."
+        )
+
+    result = catalog.copy()
+    matched_scores = [score_by_item[key] for key in catalog_keys]
+    result["P"] = [row["P"] for row in matched_scores]
+    result["grupo_dml"] = [row["grupo_dml"] for row in matched_scores]
+    result["coeficiente_dml"] = [
+        row["coeficiente_dml"] for row in matched_scores
+    ]
+    result["origem_preferencia"] = [
+        row["origem_preferencia"] for row in matched_scores
+    ]
+    return result
+
+
 def load_menu(path: str | Path) -> pd.DataFrame:
     menu = pd.read_csv(path, encoding="utf-8-sig")
     required = {"data", "refeicao", "item"}
@@ -123,47 +199,14 @@ def load_menu(path: str | Path) -> pd.DataFrame:
     if invalid_meals:
         raise ValueError(
             "Refeições inválidas: "
-            f"{invalid_meals}. Use Desjejum, Almoco ou Janta."
+            f"{invalid_meals}. Use Almoco ou Janta; Desjejum será ignorado."
         )
     menu["refeicao"] = meal_keys.map(MEAL_NAMES)
+    menu = menu[~menu["refeicao"].map(normalize).isin(BREAKFAST_MEAL_KEYS)].copy()
     menu["_item_key"] = menu["item"].map(normalize)
     if menu[["data", "refeicao", "_item_key"]].duplicated().any():
         raise ValueError("O CSV repete o mesmo item na mesma data e refeição.")
     return menu
-
-
-def load_temporal_factors(path: str | Path) -> dict[tuple[str, str], float]:
-    factors = pd.read_csv(path, encoding="utf-8-sig")
-    required = {"dia_semana", "refeicao", "F"}
-    missing = sorted(required - set(factors.columns))
-    if missing:
-        raise ValueError(f"Colunas obrigatórias ausentes nos fatores temporais: {missing}")
-    factors = factors.copy()
-    factors["dia_semana"] = factors["dia_semana"].map(normalize)
-    factors["refeicao"] = factors["refeicao"].map(normalize).map(MEAL_NAMES)
-    factors["F"] = pd.to_numeric(factors["F"], errors="coerce")
-    if factors[["dia_semana", "refeicao", "F"]].isna().any().any():
-        raise ValueError("Há valores inválidos nos fatores temporais.")
-    if factors.duplicated(["dia_semana", "refeicao"]).any():
-        raise ValueError("Há fatores temporais duplicados.")
-    result = {
-        (row.dia_semana, row.refeicao): float(row.F)
-        for row in factors.itertuples(index=False)
-    }
-    expected = {
-        (weekday, meal)
-        for weekday in WEEKDAYS[:5]
-        for meal in ("Almoco", "Janta")
-    }
-    expected.add(("sab", "Almoco"))
-    if set(result) != expected:
-        raise ValueError(
-            "O arquivo de fatores precisa ter exatamente almoço e jantar "
-            "para seg, ter, qua, qui, sex e sab."
-        )
-    if any(value <= 0 for value in result.values()):
-        raise ValueError("Todos os fatores F precisam ser positivos.")
-    return result
 
 
 def catalog_diagnostics(catalog: pd.DataFrame) -> dict[str, object]:
@@ -192,8 +235,8 @@ def _served_meals(day: date) -> list[str]:
     if day.weekday() == 6:
         return []
     if day.weekday() == 5:
-        return ["Desjejum", "Almoco"]
-    return ["Desjejum", "Almoco", "Janta"]
+        return ["Almoco"]
+    return ["Almoco", "Janta"]
 
 
 def _weekdays_present(year: int, month: int) -> set[date]:
@@ -206,10 +249,12 @@ def evaluate_menu(
     menu: pd.DataFrame,
     year: int,
     month: int,
-    temporal_factors: dict[tuple[str, str], float] | None = None,
 ) -> dict[str, object]:
     if not 1 <= month <= 12:
         raise ValueError("Mês deve estar entre 1 e 12.")
+    menu = menu[
+        ~menu["refeicao"].map(normalize).isin(BREAKFAST_MEAL_KEYS)
+    ].copy()
     month_days = _weekdays_present(year, month)
     first_day, last_day = min(month_days), max(month_days)
     if (menu["data"] > last_day).any():
@@ -262,9 +307,7 @@ def evaluate_menu(
 
         for meal in expected_meals:
             slot = day_rows[day_rows["refeicao"] == meal]
-            expected_categories = (
-                ["sobremesa_2"] if meal == "Desjejum" else categories
-            )
+            expected_categories = categories
             for category in expected_categories:
                 count = int((slot["categoria"] == category).sum())
                 if count != 1:
@@ -300,9 +343,7 @@ def evaluate_menu(
             break
         for meal in expected_history_meals:
             slot = history_rows[history_rows["refeicao"] == meal]
-            expected_categories = (
-                ["sobremesa_2"] if meal == "Desjejum" else categories
-            )
+            expected_categories = categories
             if any(
                 int((slot["categoria"] == category).sum()) != 1
                 for category in expected_categories
@@ -335,7 +376,6 @@ def evaluate_menu(
         ("2S1", "salada_2", "Janta"),
         ("SO2", "sobremesa_2", "Almoco"),
         ("SO2", "sobremesa_2", "Janta"),
-        ("SO4", "sobremesa_2", "Desjejum"),
     ]:
         candidates = catalog[catalog["_categoria_key"] == category]
         if rule == "1S1":
@@ -497,7 +537,7 @@ def evaluate_menu(
         fruit_rows = day_rows[day_rows["categoria"] == "sobremesa_2"]
         for item_key, count in fruit_rows["_item_key"].value_counts().items():
             if count > 1:
-                report("SO3", day, "Desjejum/Almoco/Janta",
+                report("SO3", day, "Almoco/Janta",
                        str(catalog_by_item.loc[item_key, "item"]),
                        "A mesma fruta aparece mais de uma vez no dia.")
 
@@ -643,24 +683,21 @@ def evaluate_menu(
             report("T08", last_day, "Janta", composition,
                    f"Limite {dinner_limit}; encontrado {dinner_count}.")
 
-    # PEN1/PEN2/PEN3 e BON1/P*F: componentes da função objetivo.
+    # PEN1/PEN2/PEN3 e BON1: componentes da função objetivo.
     scored_rows = month_menu[
         ~month_menu["categoria"].isin(NO_SCORE_CATEGORIES)
     ].copy()
-    factors_available = temporal_factors is not None
-    if factors_available:
-        scored_rows["_F"] = [
-            1.0 if meal == "Desjejum"
-            else temporal_factors[(WEEKDAYS[day.weekday()], meal)]
-            for day, meal in zip(scored_rows["data"], scored_rows["refeicao"])
+    if "origem_preferencia" in scored_rows:
+        imputed_rows = scored_rows[
+            scored_rows["origem_preferencia"] == "imputado_neutro"
         ]
-    else:
-        scored_rows["_F"] = 1.0
-        unverified.add(
-            "P×F: fatores temporais ausentes; o componente mostrado usa F=1 "
-            "e é apenas uma aproximação."
-        )
-    preference = float((scored_rows["P"] * scored_rows["_F"]).sum())
+        if not imputed_rows.empty:
+            unverified.add(
+                "Preferência DML: "
+                f"{len(imputed_rows)} ocorrências usam P=5.5 neutro por falta "
+                "de coeficiente para o item ou categoria."
+            )
+    preference = float(scored_rows["P"].sum())
 
     penalty_2 = 0.0
     penalty_3 = 0.0
@@ -751,9 +788,12 @@ def evaluate_menu(
 
     complete_objective_inputs = (
         p_varies
-        and factors_available
         and "preparo" in catalog
         and catalog["preparo"].notna().any()
+        and (
+            "origem_preferencia" not in scored_rows
+            or not scored_rows["origem_preferencia"].eq("imputado_neutro").any()
+        )
     )
     required_rule_columns_present = (
         not diagnostics["colunas_de_regra_ausentes"]
@@ -765,19 +805,13 @@ def evaluate_menu(
         score_upper_bound = 0.0
         for day in sorted(month_days):
             for meal in _served_meals(day):
-                slot_factor = (
-                    1.0 if meal == "Desjejum"
-                    else temporal_factors[(WEEKDAYS[day.weekday()], meal)]
-                )
-                expected_categories = ["sobremesa_2"] if meal == "Desjejum" else categories
-                for category in expected_categories:
+                for category in categories:
                     if category in NO_SCORE_CATEGORIES:
                         continue
                     category_items = catalog[catalog["_categoria_key"] == category]
                     if not category_items.empty:
-                        score_upper_bound += float(category_items["P"].max()) * slot_factor
-                if meal != "Desjejum":
-                    score_upper_bound += 5.0
+                        score_upper_bound += float(category_items["P"].max())
+                score_upper_bound += 5.0
         if score_upper_bound > 0:
             score_100 = max(0.0, min(100.0, 100.0 * objective_partial / score_upper_bound))
 
@@ -787,6 +821,21 @@ def evaluate_menu(
             0.0,
             min(100.0, 100.0 * (float(scored_rows["P"].mean()) - 1.0) / 9.0),
         )
+    preference_scores = scored_rows[
+        [
+            column
+            for column in (
+                "data",
+                "refeicao",
+                "item",
+                "categoria",
+                "P",
+                "coeficiente_dml",
+                "origem_preferencia",
+            )
+            if column in scored_rows
+        ]
+    ].copy()
 
     violations = pd.DataFrame(
         findings, columns=["regra", "data", "refeicao", "item", "detalhe"]
@@ -796,7 +845,7 @@ def evaluate_menu(
         "unverified": sorted(unverified),
         "catalog_diagnostics": diagnostics,
         "components": {
-            "preferencia_PxF": preference,
+            "preferencia_P": preference,
             "bonus_BON1": bonus_1,
             "penalidade_PEN1": penalty_1,
             "penalidade_PEN2": penalty_2,
@@ -805,7 +854,16 @@ def evaluate_menu(
             "indice_preferencia_0_100": preference_index,
             "nota_objetivo_0_100": score_100,
             "nota_objetivo_completa": complete_score,
+            "itens_com_escore_DML": (
+                int(scored_rows["origem_preferencia"].eq("dml").sum())
+                if "origem_preferencia" in scored_rows else 0
+            ),
+            "itens_com_escore_imputado": (
+                int(scored_rows["origem_preferencia"].eq("imputado_neutro").sum())
+                if "origem_preferencia" in scored_rows else 0
+            ),
         },
+        "preference_scores": preference_scores,
         "status": "incompleto" if unverified else (
             "com violações" if not violations.empty else "sem violações"
         ),

@@ -1,0 +1,311 @@
+﻿area,categoria,item,grupo_dml,coeficiente_dml,P,origem_preferencia
+area1,salada_1,alface,,,5.5,imputado_neutro
+area1,salada_2,beterraba,,,5.5,imputado_neutro
+area1,salada_3,grao de bico,,,5.5,imputado_neutro
+area1,prato_principal_1,peixe frito,peixe frito,-175.2874066637385,3.836497295292418,dml
+area1,prato_principal_1,peixe ao molho,file de peixe,-387.2272727272727,1.0,dml
+area1,prato_principal_1,carne de panela,carne de panela,-9.201500695686734,6.059308094480831,dml
+area1,prato_principal_1,carne em cubos,carne em cubos,-3.4120683422326907,6.136790965055676,dml
+area1,prato_principal_1,carne louca,carne louca,35.377205656317244,6.655927231520336,dml
+area1,prato_principal_1,bife (alcatra),,,5.5,imputado_neutro
+area1,prato_principal_1,estrogonofe de carne,estrogonofe de carne,162.4397063684756,8.356468268453359,dml
+area1,prato_principal_1,iscas de carne (alcatra),,,5.5,imputado_neutro
+area1,prato_principal_1,lagarto ao molho,,,5.5,imputado_neutro
+area1,prato_principal_1,carne moída,carne moida,-15.828885336786506,5.970610489077481,dml
+area1,prato_principal_1,lasanha bolonhesa,lasanha bolonhesa,285.2425363353042,10.0,dml
+area1,prato_principal_1,panqueca de carne,,,5.5,imputado_neutro
+area1,prato_principal_1,quibe,quibe,41.360753902032,6.736008052228857,dml
+area1,prato_principal_1,bife (coxão mole),,,5.5,imputado_neutro
+area1,prato_principal_1,iscas de carne (coxão mole),,,5.5,imputado_neutro
+area1,prato_principal_1,coxa de frango assada,,,5.5,imputado_neutro
+area1,prato_principal_1,frango empanado,frango empanado,160.15942705742623,8.325950149241356,dml
+area1,prato_principal_1,frango cremoso,,,5.5,imputado_neutro
+area1,prato_principal_1,frango xadrez,,,5.5,imputado_neutro
+area1,prato_principal_1,fricassê de frango,fricasse de frango,30.67948412225279,6.593055273200725,dml
+area1,prato_principal_1,iscas de frango,,,5.5,imputado_neutro
+area1,prato_principal_1,estrogonofe de frango,estrogonofe de frango,249.33893276223625,9.5194841050068,dml
+area1,prato_principal_1,filé de frango ao molho,,,5.5,imputado_neutro
+area1,prato_principal_1,lombo ao molho,,,5.5,imputado_neutro
+area1,prato_principal_1,bisteca suína ao molho,,,5.5,imputado_neutro
+area1,prato_principal_1,pernil ao molho,,,5.5,imputado_neutro
+area1,prato_principal_1,linguiça suína,linguica,48.74034371416257,6.834772795885914,dml
+area1,prato_principal_1,hambúrguer,hamburguer,118.98737539670334,7.774923976835115,dml
+area1,prato_principal_2,pvt,pvt,-45.310218687872755,3.912361386554881,dml
+area1,prato_principal_2,quibe de pvt,quibe de pvt,-60.37497913337944,3.614322025501279,dml
+area1,prato_principal_2,hambúrguer de pvt,hamburguer de pvt,-27.171908856988097,4.271207469248585,dml
+area1,prato_principal_2,bife de pvt,bife de pvt,-70.66398270966646,3.410765648826902,dml
+area1,prato_principal_2,estrogonofe de pvt,estrogonofe de pvt,75.93190457137139,6.31100058693759,dml
+area1,prato_principal_2,xadrez de pvt,,,5.5,imputado_neutro
+area1,prato_principal_2,ovo cozido,ovo cozido,5.998119321543024,4.9274392122105555,dml
+area1,prato_principal_2,omelete,omelete,22.31455967430898,5.250241654041487,dml
+area1,prato_principal_2,ovo frito,ovo frito,29.764627048872338,5.3976328673404295,dml
+area1,prato_principal_2,grão de bico à indiana,grao de bico,12.979873625087746,5.065565377521226,dml
+area1,prato_principal_2,cassoulet,cassoulet,-25.9948802582759,4.294493657752607,dml
+area1,prato_principal_2,baião de dois,baiao de dois,37.518278397156266,5.551030148500928,dml
+area1,prato_principal_2,bife de grão de bico,bife de grao de bico,32.84728463625574,5.458619784524687,dml
+area1,prato_principal_2,estrogonofe de grão de bico,estrogonofe de grao de bico,-37.51457438747155,4.066589451096441,dml
+area1,prato_principal_2,hambúrguer de lentilha,hamburguer de lentilha,86.84497273718652,6.526903380416399,dml
+area1,prato_principal_2,bife de feijão,bife de feijao,-9.48911276742176,4.621041724312854,dml
+area1,prato_principal_2,hambúrguer de grão de bico,hamburguer de grao de bico,89.28803306784963,6.575236584425854,dml
+area1,prato_principal_2,bife de lentilha,bife de lentilha,28.595930611712564,5.374511521292035,dml
+area1,prato_principal_2,curry de legumes,curry de legumes,-41.39938724421805,3.9897327930814845,dml
+area1,prato_principal_2,estrogonofe de legumes,estrogonofe de legumes,-31.883593033913904,4.177992091104542,dml
+area1,prato_principal_2,tomate recheado,tomate recheado,75.29842345820079,6.298467874791795,dml
+area1,prato_principal_2,grãos com queijo,graos com queijo,-56.728950478730894,3.6864546063375503,dml
+area1,prato_principal_2,grãos gratinados,graos gratinados,-39.69841962532342,4.023384526485545,dml
+area1,prato_principal_2,lasanha de pvt,lasanha de pvt,169.89639610598937,8.169982488442514,dml
+area1,prato_principal_2,canelone de ricota,,,5.5,imputado_neutro
+area1,prato_principal_2,lasanha de queijo,lasanha de queijo,121.99631233507,7.22233314392493,dml
+area1,prato_principal_2,lasanha de abobrinha,lasanha de abobrinha,39.76717197800531,5.595521981500085,dml
+area1,prato_principal_2,lasanha de berinjela,lasanha de berinjela,28.9766119240847,5.382042873384545,dml
+area1,prato_principal_2,canelone de brócolis,,,5.5,imputado_neutro
+area1,prato_principal_2,almôndega de ricota,almondega de ricota,7.081293184338462,4.948868590204668,dml
+area1,prato_principal_2,moussaka,moussaka,-63.4695110244709,3.5531001885582305,dml
+area1,prato_principal_2,almôndega de aveia,almondega de aveia,-16.787724131946323,4.476646898020725,dml
+area1,prato_principal_2,batata especial,batata especial,-10.76769247515822,4.595746461203408,dml
+area1,prato_principal_2,batatalhoada,batatalhoada,-192.51905199127742,1.0,dml
+area1,prato_principal_2,suflê de legumes,sufle de legumes,-8.072241110638895,4.64907293827142,dml
+area1,prato_principal_2,quibe de brócolis,quibe de brocolis,21.524401207408776,5.234609256469823,dml
+area1,prato_principal_2,quibe de abóbora,quibe de abobora,37.264168706458314,5.5460028737475655,dml
+area1,guarnição,farofa,farofa,-2.579571869687409,4.898864627030452,dml
+area1,guarnição,polenta,polenta,-24.470808938329437,3.88537107119671,dml
+area1,guarnição,macarrão,macarrao,47.88942940703542,7.235416344182747,dml
+area1,guarnição,legumes,legumes,-3.2448663572706606,4.8680636415135945,dml
+area1,guarnição,batata sautê,batata,38.287075544452804,6.790858381101567,dml
+area1,guarnição,batata corada,batata,38.287075544452804,6.790858381101567,dml
+area1,guarnição,batata rústica,batata,38.287075544452804,6.790858381101567,dml
+area1,guarnição,batata palha,batata palha,107.60382606721164,10.0,dml
+area1,guarnição,chuchu,chuchu,-22.46265877849314,3.978341936194375,dml
+area1,guarnição,creme de milho,creme de milho,76.81326180525232,8.574496344718618,dml
+area1,guarnição,ervilha parmentier,ervilha parmentier,-63.122966670458425,2.095901035412563,dml
+area1,guarnição,couve,couve,-50.710683607730864,2.670549642881097,dml
+area1,guarnição,virado de cenoura,,,5.5,imputado_neutro
+area1,guarnição,virado de couve,virado,-86.79418710584737,1.0,dml
+area1,guarnição,virado de abobrinha,virado,-86.79418710584737,1.0,dml
+area1,guarnição,brócolis,brocolis,-20.4792277297054,4.070168386206486,dml
+area1,guarnição,mandioca,mandioca,-39.021171521331595,3.2117362890837833,dml
+area1,guarnição,batata doce,batata doce,-2.864785023087385,4.885660179419588,dml
+area1,guarnição,vagem,vagem,10.907007771010734,5.523249695504521,dml
+area1,guarnição,abobrinha,abobrinha,20.60386144613316,5.972182694621183,dml
+area1,guarnição,cenoura,cenoura,19.99112170982657,5.943814824308383,dml
+area1,guarnição,purê de batata,pures,32.01897100442654,6.500665390239999,dml
+area1,guarnição,purê de mandioquinha,pures,32.01897100442654,6.500665390239999,dml
+area1,guarnição,acelga,acelga,-4.796924221465345,4.796208376381244,dml
+area1,guarnição,couve-flor,couve-flor,-16.021061042193782,4.276567101567251,dml
+area1,guarnição,nhoque,nhoque,75.87164383885697,8.530902474805895,dml
+area1,guarnição,cuscuz,cuscuz,-56.140763088925446,2.419154504972743,dml
+area1,guarnição,repolho,repolho,45.20531244028283,7.111150399760425,dml
+area1,sobremesa_1,gelatina,gelatina,-18.396267006170543,3.6779192870780393,dml
+area1,sobremesa_1,bolinho,bolinho,8.050522786799377,4.599030271325326,dml
+area1,sobremesa_1,barra de cereais,barra de cereais,12.065495368929342,4.738867105050781,dml
+area1,sobremesa_1,goiabada,goiabada,-39.09595809126571,2.956973078548976,dml
+area1,sobremesa_1,chocolate,chocolate,36.853161088492726,5.602192724034188,dml
+area1,sobremesa_1,bombom,bombom,13.005135439193703,4.771593677793061,dml
+area1,sobremesa_1,picolé,picole,1.4632148151475628,4.369601982417419,dml
+area1,sobremesa_1,iogurte,iogurte,-48.65339465732544,2.624098658963109,dml
+area1,sobremesa_1,brigadeirão,brigadeirao,30.520719150595085,5.381641123187109,dml
+area1,sobremesa_1,torrone,torrone,-19.370449345860838,3.643989647194602,dml
+area1,sobremesa_1,pudim de maria mole,pudim de maria mole,22.259515900135575,5.093913005080298,dml
+area1,sobremesa_1,manjar,manjar,40.55227536767023,5.731028579773552,dml
+area1,sobremesa_1,cocada,cocada,-15.632424812030077,3.7741807019294416,dml
+area1,sobremesa_1,sorvete,sorvete,100.85833848922886,7.831418744055184,dml
+area1,sobremesa_1,arroz doce,arroz doce,-27.19997227642535,3.371296453456735,dml
+area1,sobremesa_1,bananada,bananada,23.48910993958519,5.136738337938016,dml
+area1,sobremesa_1,mosaico,mosaico,-28.281266336912385,3.333636236692706,dml
+area1,sobremesa_1,flan de baunilha,flan de baunilha,86.18396746401243,7.320327437924714,dml
+area1,sobremesa_1,mousse de limão,mousse de limao,-90.89325701119631,1.1529332928895928,dml
+area1,sobremesa_1,pudim de pão,pudim de pao,-33.17652958876629,3.1631399009422196,dml
+area1,sobremesa_1,doce de leite,doce de leite,32.334063587326746,5.444797804658568,dml
+area1,sobremesa_1,surpresa de abacaxi,surpresa de abacaxi,3.6193726881784976,4.444698457875019,dml
+area1,sobremesa_1,pé de moça,pe de moca,63.926260806321004,6.545117355829861,dml
+area1,sobremesa_1,doce de abóbora,doce de abobora,-89.55252370903972,1.1996294772367324,dml
+area1,sobremesa_1,mousse de maracujá,mousse de maracuja,-36.29970266252199,3.0543634087304334,dml
+area1,sobremesa_1,pão de mel,pao de mel,12.89923847490543,4.76790540947135,dml
+area1,sobremesa_1,surpresa de banana,surpresa de banana,38.0437522758466,5.6436596328350115,dml
+area1,sobremesa_1,mousse de morango,mousse de morango,-3.2155936381243366,4.206644516001461,dml
+area1,sobremesa_1,curau,curau,26.471497042626957,5.240611418239786,dml
+area1,sobremesa_1,canjica,canjica,145.1655012802837,9.374585784257617,dml
+area1,sobremesa_1,sagu,sagu,7.280576580051088,4.572213938837823,dml
+area1,sobremesa_1,pudim de coco,pudim de coco,-95.28425301338048,1.0,dml
+area1,sobremesa_1,marigel,marigel,29.230654285409315,5.336709661674529,dml
+area1,sobremesa_1,romeu e julieta,,,5.5,imputado_neutro
+area1,sobremesa_1,doce de batata,doce de batata,21.94333406545138,5.082900758859606,dml
+area1,sobremesa_1,espumone,espumone,-7.37382694791227,4.061818077454777,dml
+area1,sobremesa_1,pudim de morango,,,5.5,imputado_neutro
+area1,sobremesa_1,maria mole,,,5.5,imputado_neutro
+area1,sobremesa_1,rocambole de chocolate,,,5.5,imputado_neutro
+area1,sobremesa_1,alfajor,,,5.5,imputado_neutro
+area1,sobremesa_1,doce de goiabada,,,5.5,imputado_neutro
+area1,sobremesa_1,pudim de baunilha,,,5.5,imputado_neutro
+area1,sobremesa_1,mousse de chocolate,,,5.5,imputado_neutro
+area1,sobremesa_1,banoffe,,,5.5,imputado_neutro
+area1,sobremesa_1,delicia de abacaxi,,,5.5,imputado_neutro
+area1,sobremesa_1,delicia de banana,,,5.5,imputado_neutro
+area1,sobremesa_1,flan de morango,,,5.5,imputado_neutro
+area1,sobremesa_1,pavê de bombom,,,5.5,imputado_neutro
+area1,sobremesa_1,pudim crocante,,,5.5,imputado_neutro
+area1,sobremesa_2,abacaxi,,,5.5,imputado_neutro
+area1,sobremesa_2,banana,,,5.5,imputado_neutro
+area1,sobremesa_2,caqui,,,5.5,imputado_neutro
+area1,sobremesa_2,goiaba,,,5.5,imputado_neutro
+area1,sobremesa_2,laranja,,,5.5,imputado_neutro
+area1,sobremesa_2,maçã,,,5.5,imputado_neutro
+area1,sobremesa_2,mamão,,,5.5,imputado_neutro
+area1,sobremesa_2,melancia,,,5.5,imputado_neutro
+area1,sobremesa_2,melão,,,5.5,imputado_neutro
+area1,sobremesa_2,tangerina,,,5.5,imputado_neutro
+area2,salada_1,alface,,,5.5,imputado_neutro
+area2,salada_2,beterraba,,,5.5,imputado_neutro
+area2,salada_3,grao de bico,,,5.5,imputado_neutro
+area2,prato_principal_1,peixe frito,peixe frito,-11.243219453155083,6.526562649812308,dml
+area2,prato_principal_1,peixe ao molho,file de peixe,-100.89246101912877,1.0,dml
+area2,prato_principal_1,carne de panela,carne de panela,43.96122738778787,9.929724000487933,dml
+area2,prato_principal_1,carne em cubos,carne em cubos,-9.351936686465313,6.643153627226538,dml
+area2,prato_principal_1,carne louca,carne louca,22.294929103580884,8.594072379062077,dml
+area2,prato_principal_1,bife (alcatra),,,5.5,imputado_neutro
+area2,prato_principal_1,estrogonofe de carne,estrogonofe de carne,31.34308196278409,9.15185940288944,dml
+area2,prato_principal_1,iscas de carne (alcatra),,,5.5,imputado_neutro
+area2,prato_principal_1,lagarto ao molho,,,5.5,imputado_neutro
+area2,prato_principal_1,carne moída,carne moida,19.503591349189644,8.421996155025347,dml
+area2,prato_principal_1,lasanha bolonhesa,lasanha bolonhesa,28.88266311847034,9.00018317395144,dml
+area2,prato_principal_1,panqueca de carne,,,5.5,imputado_neutro
+area2,prato_principal_1,quibe,,,5.5,imputado_neutro
+area2,prato_principal_1,bife (coxão mole),,,5.5,imputado_neutro
+area2,prato_principal_1,iscas de carne (coxão mole),,,5.5,imputado_neutro
+area2,prato_principal_1,coxa de frango assada,,,5.5,imputado_neutro
+area2,prato_principal_1,frango empanado,frango empanado,-10.58757621951219,6.566980765385393,dml
+area2,prato_principal_1,frango cremoso,,,5.5,imputado_neutro
+area2,prato_principal_1,frango xadrez,,,5.5,imputado_neutro
+area2,prato_principal_1,fricassê de frango,fricasse de frango,7.731688659399514,7.696299466618425,dml
+area2,prato_principal_1,iscas de frango,,,5.5,imputado_neutro
+area2,prato_principal_1,estrogonofe de frango,estrogonofe de frango,37.21037501633346,9.513557528594013,dml
+area2,prato_principal_1,filé de frango ao molho,,,5.5,imputado_neutro
+area2,prato_principal_1,lombo ao molho,,,5.5,imputado_neutro
+area2,prato_principal_1,bisteca suína ao molho,,,5.5,imputado_neutro
+area2,prato_principal_1,pernil ao molho,,,5.5,imputado_neutro
+area2,prato_principal_1,linguiça suína,linguica,-2.061879704256317,7.092560180244956,dml
+area2,prato_principal_1,hambúrguer,hamburguer,-0.8759304472101505,7.165669810109929,dml
+area2,prato_principal_2,pvt,pvt,10.29062659659879,7.205564987097567,dml
+area2,prato_principal_2,quibe de pvt,,,5.5,imputado_neutro
+area2,prato_principal_2,hambúrguer de pvt,hamburguer de pvt,30.268539325842692,8.667135960245172,dml
+area2,prato_principal_2,bife de pvt,,,5.5,imputado_neutro
+area2,prato_principal_2,estrogonofe de pvt,,,5.5,imputado_neutro
+area2,prato_principal_2,xadrez de pvt,,,5.5,imputado_neutro
+area2,prato_principal_2,ovo cozido,ovo cozido,44.74857321205635,9.726485728417103,dml
+area2,prato_principal_2,omelete,omelete,1.9254106356353857,6.593571281931457,dml
+area2,prato_principal_2,ovo frito,ovo frito,-8.699033599157554,5.816293920184443,dml
+area2,prato_principal_2,grão de bico à indiana,grao de bico,-22.495481964194877,4.806954819741218,dml
+area2,prato_principal_2,cassoulet,cassoulet,-3.926121734354082,6.165477017214249,dml
+area2,prato_principal_2,baião de dois,baiao de dois,-12.557146806745932,5.534036892047852,dml
+area2,prato_principal_2,bife de grão de bico,bife de grao de bico,5.614966967879112,6.863496799781313,dml
+area2,prato_principal_2,estrogonofe de grão de bico,estrogonofe de grao de bico,10.34091045582847,7.209243721210783,dml
+area2,prato_principal_2,hambúrguer de lentilha,hamburguer de lentilha,48.48718348023795,9.999999999999998,dml
+area2,prato_principal_2,bife de feijão,bife de feijao,-1.5495277207392295,6.339347074228323,dml
+area2,prato_principal_2,hambúrguer de grão de bico,,,5.5,imputado_neutro
+area2,prato_principal_2,bife de lentilha,bife de lentilha,-61.95560435363759,1.9200781843839192,dml
+area2,prato_principal_2,curry de legumes,curry de legumes,-32.63105492355209,4.065442959398993,dml
+area2,prato_principal_2,estrogonofe de legumes,,,5.5,imputado_neutro
+area2,prato_principal_2,tomate recheado,tomate recheado,22.895129706463994,8.127702155579678,dml
+area2,prato_principal_2,grãos com queijo,graos com queijo,-0.9625571875752432,6.38228945289382,dml
+area2,prato_principal_2,grãos gratinados,graos gratinados,6.330606933729873,6.915852549628028,dml
+area2,prato_principal_2,lasanha de pvt,lasanha de pvt,12.71854930109558,7.383190217422258,dml
+area2,prato_principal_2,canelone de ricota,,,5.5,imputado_neutro
+area2,prato_principal_2,lasanha de queijo,lasanha de queijo,38.63664326839657,9.279340948247524,dml
+area2,prato_principal_2,lasanha de abobrinha,lasanha de abobrinha,-74.53196363376047,1.0,dml
+area2,prato_principal_2,lasanha de berinjela,,,5.5,imputado_neutro
+area2,prato_principal_2,canelone de brócolis,,,5.5,imputado_neutro
+area2,prato_principal_2,almôndega de ricota,almondega de ricota,-20.6085215209419,4.9450036063544065,dml
+area2,prato_principal_2,moussaka,moussaka,13.461378987494154,7.4375351493651864,dml
+area2,prato_principal_2,almôndega de aveia,almondega de aveia,23.995151515151516,8.2081790285742,dml
+area2,prato_principal_2,batata especial,batata especial,-17.13879093198993,5.198846817213526,dml
+area2,prato_principal_2,batatalhoada,batatalhoada,-61.594412436134384,1.9465027478261976,dml
+area2,prato_principal_2,suflê de legumes,sufle de legumes,-15.421967871485947,5.3244484646564025,dml
+area2,prato_principal_2,quibe de brócolis,quibe de brocolis,-13.063641684379142,5.4969820594820336,dml
+area2,prato_principal_2,quibe de abóbora,quibe de abobora,0.402138948072024,6.482129725802262,dml
+area2,guarnição,farofa,farofa,-15.033896469568981,4.83575467760431,dml
+area2,guarnição,polenta,polenta,11.604402703239908,7.884319865210325,dml
+area2,guarnição,macarrão,macarrao,29.62358276643991,9.946487749635489,dml
+area2,guarnição,legumes,legumes,-1.2500052873125678,6.413223664470768,dml
+area2,guarnição,batata sautê,batata,-0.656540433272704,6.48114152523045,dml
+area2,guarnição,batata corada,batata,-0.656540433272704,6.48114152523045,dml
+area2,guarnição,batata rústica,batata,-0.656540433272704,6.48114152523045,dml
+area2,guarnição,batata palha,batata palha,6.518447704119742,7.302268238885956,dml
+area2,guarnição,chuchu,chuchu,-3.5504490351021234,6.149954126124424,dml
+area2,guarnição,creme de milho,creme de milho,14.793116883116877,8.249245680441103,dml
+area2,guarnição,ervilha parmentier,ervilha parmentier,11.662404856623805,7.890957801981936,dml
+area2,guarnição,couve,couve,14.057750570657824,8.165088200049516,dml
+area2,guarnição,virado de cenoura,,,5.5,imputado_neutro
+area2,guarnição,virado de couve,virado,-25.96655967753973,3.584588593485045,dml
+area2,guarnição,virado de abobrinha,virado,-25.96655967753973,3.584588593485045,dml
+area2,guarnição,brócolis,brocolis,-24.185935209007653,3.788368486929119,dml
+area2,guarnição,mandioca,mandioca,6.220367002810369,7.2681550080368735,dml
+area2,guarnição,batata doce,batata doce,-0.1954757938853268,6.533907116597756,dml
+area2,guarnição,vagem,vagem,1.8620215763072898,6.7693731580169,dml
+area2,guarnição,abobrinha,abobrinha,19.16149564436013,8.749175774754232,dml
+area2,guarnição,cenoura,cenoura,-28.5056789235518,3.294004330189656,dml
+area2,guarnição,purê de batata,pures,-20.731408573928253,4.1837146601604305,dml
+area2,guarnição,purê de mandioquinha,pures,-20.731408573928253,4.1837146601604305,dml
+area2,guarnição,acelga,acelga,30.091171696607905,10.0,dml
+area2,guarnição,couve-flor,couve-flor,17.715000324822967,8.58363460237798,dml
+area2,guarnição,nhoque,nhoque,-1.0577729868313666,6.43522329347781,dml
+area2,guarnição,cuscuz,cuscuz,-26.69665237914383,3.501034640607024,dml
+area2,guarnição,repolho,repolho,-4.124527220630376,6.084254932643187,dml
+area2,sobremesa_1,gelatina,gelatina,-4.645438665551351,4.144692537802417,dml
+area2,sobremesa_1,bolinho,bolinho,-9.61067569172307,3.548858312254247,dml
+area2,sobremesa_1,barra de cereais,barra de cereais,-14.523862081977265,2.9592702236332236,dml
+area2,sobremesa_1,goiabada,goiabada,-7.697530124492373,3.778438008329846,dml
+area2,sobremesa_1,chocolate,chocolate,-11.422863942153684,3.3313936117673633,dml
+area2,sobremesa_1,bombom,bombom,29.15734790409395,8.2010662921534,dml
+area2,sobremesa_1,picolé,picole,4.156001234186984,5.200875575737409,dml
+area2,sobremesa_1,iogurte,iogurte,12.154797986819789,6.1607405012789025,dml
+area2,sobremesa_1,brigadeirão,brigadeirao,26.162558154221834,7.841688034501428,dml
+area2,sobremesa_1,torrone,torrone,-30.85095549409102,1.0,dml
+area2,sobremesa_1,pudim de maria mole,pudim de maria mole,-4.300612639474477,4.1860720625085674,dml
+area2,sobremesa_1,manjar,manjar,-7.27587819823192,3.829036730527807,dml
+area2,sobremesa_1,cocada,cocada,18.19850625644454,6.885992532005702,dml
+area2,sobremesa_1,sorvete,sorvete,44.14831665150136,10.0,dml
+area2,sobremesa_1,arroz doce,arroz doce,18.388488272199517,6.908790595145242,dml
+area2,sobremesa_1,bananada,bananada,-7.202485469004602,3.837843943506669,dml
+area2,sobremesa_1,mosaico,mosaico,13.716695311563205,6.3481699991999285,dml
+area2,sobremesa_1,flan de baunilha,flan de baunilha,-23.31864888500219,1.903885565051893,dml
+area2,sobremesa_1,mousse de limão,mousse de limao,9.424741422250875,5.833130534165853,dml
+area2,sobremesa_1,pudim de pão,pudim de pao,-7.509562445667917,3.800994348691871,dml
+area2,sobremesa_1,doce de leite,doce de leite,3.88093388237123,5.167867173182035,dml
+area2,sobremesa_1,surpresa de abacaxi,surpresa de abacaxi,20.726296775952562,7.189330338156788,dml
+area2,sobremesa_1,pé de moça,pe de moca,20.182219311248225,7.124040408771428,dml
+area2,sobremesa_1,doce de abóbora,doce de abobora,10.673026744944552,5.982926226615161,dml
+area2,sobremesa_1,mousse de maracujá,,,5.5,imputado_neutro
+area2,sobremesa_1,pão de mel,,,5.5,imputado_neutro
+area2,sobremesa_1,surpresa de banana,,,5.5,imputado_neutro
+area2,sobremesa_1,mousse de morango,mousse de morango,36.536706591705354,9.086597928508164,dml
+area2,sobremesa_1,curau,,,5.5,imputado_neutro
+area2,sobremesa_1,canjica,,,5.5,imputado_neutro
+area2,sobremesa_1,sagu,,,5.5,imputado_neutro
+area2,sobremesa_1,pudim de coco,,,5.5,imputado_neutro
+area2,sobremesa_1,marigel,,,5.5,imputado_neutro
+area2,sobremesa_1,romeu e julieta,,,5.5,imputado_neutro
+area2,sobremesa_1,doce de batata,,,5.5,imputado_neutro
+area2,sobremesa_1,espumone,,,5.5,imputado_neutro
+area2,sobremesa_1,pudim de morango,,,5.5,imputado_neutro
+area2,sobremesa_1,maria mole,,,5.5,imputado_neutro
+area2,sobremesa_1,rocambole de chocolate,,,5.5,imputado_neutro
+area2,sobremesa_1,alfajor,,,5.5,imputado_neutro
+area2,sobremesa_1,doce de goiabada,,,5.5,imputado_neutro
+area2,sobremesa_1,pudim de baunilha,,,5.5,imputado_neutro
+area2,sobremesa_1,mousse de chocolate,,,5.5,imputado_neutro
+area2,sobremesa_1,banoffe,,,5.5,imputado_neutro
+area2,sobremesa_1,delicia de abacaxi,,,5.5,imputado_neutro
+area2,sobremesa_1,delicia de banana,,,5.5,imputado_neutro
+area2,sobremesa_1,flan de morango,,,5.5,imputado_neutro
+area2,sobremesa_1,pavê de bombom,,,5.5,imputado_neutro
+area2,sobremesa_1,pudim crocante,,,5.5,imputado_neutro
+area2,sobremesa_2,abacaxi,,,5.5,imputado_neutro
+area2,sobremesa_2,banana,,,5.5,imputado_neutro
+area2,sobremesa_2,caqui,,,5.5,imputado_neutro
+area2,sobremesa_2,goiaba,,,5.5,imputado_neutro
+area2,sobremesa_2,laranja,,,5.5,imputado_neutro
+area2,sobremesa_2,maçã,,,5.5,imputado_neutro
+area2,sobremesa_2,mamão,,,5.5,imputado_neutro
+area2,sobremesa_2,melancia,,,5.5,imputado_neutro
+area2,sobremesa_2,melão,,,5.5,imputado_neutro
+area2,sobremesa_2,tangerina,,,5.5,imputado_neutro

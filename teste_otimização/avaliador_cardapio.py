@@ -158,7 +158,14 @@ def apply_preference_scores(
     if area_key not in {"area1", "area2"}:
         raise ValueError("Área deve ser area1 ou area2.")
 
-    area_scores = scores[scores["area"] == area_key]
+    principal_categories = {"prato_principal_1", "prato_principal_2"}
+    catalog = catalog[
+        catalog["_categoria_key"].isin(principal_categories)
+    ].copy()
+    area_scores = scores[
+        (scores["area"] == area_key)
+        & scores["_categoria_key"].isin(principal_categories)
+    ]
     score_by_item = {
         (row["_categoria_key"], row["_item_key"]): row
         for _, row in area_scores.iterrows()
@@ -244,7 +251,440 @@ def _weekdays_present(year: int, month: int) -> set[date]:
     return {date(year, month, day) for day in range(1, last_day + 1)}
 
 
+def _monthly_summary_day(month_days: set[date]) -> date:
+    return max(day for day in month_days if _served_meals(day))
+
+
+def _occurrence_dates(rows: pd.DataFrame) -> str:
+    dates = sorted({value.strftime("%d/%m/%Y") for value in rows["data"].dropna()})
+    if not dates:
+        return "Dias com ocorrência: nenhum."
+    return "Dias com ocorrência: " + ", ".join(dates) + "."
+
+
+PRINCIPAL_CATEGORIES = {"prato_principal_1", "prato_principal_2"}
+
+
+def evaluate_principal_menu(
+    catalog: pd.DataFrame,
+    menu: pd.DataFrame,
+    year: int,
+    month: int,
+) -> dict[str, object]:
+    if not 1 <= month <= 12:
+        raise ValueError("Mês deve estar entre 1 e 12.")
+
+    catalog = catalog[
+        catalog["_categoria_key"].isin(PRINCIPAL_CATEGORIES)
+    ].copy()
+    month_days = _weekdays_present(year, month)
+    first_day, last_day = min(month_days), max(month_days)
+    summary_day = _monthly_summary_day(month_days)
+
+    menu = menu[
+        ~menu["refeicao"].map(normalize).isin(BREAKFAST_MEAL_KEYS)
+    ].copy()
+    if "_item_key" not in menu:
+        menu["_item_key"] = menu["item"].map(normalize)
+    catalog_by_item = catalog.set_index("_item_key", drop=False)
+    menu["categoria"] = menu["_item_key"].map(catalog_by_item["_categoria_key"])
+    menu = menu[
+        menu["categoria"].isin(PRINCIPAL_CATEGORIES)
+        & menu["data"].isin(month_days)
+    ].copy()
+    for column in catalog.columns:
+        if column.startswith("_") or column in menu:
+            continue
+        menu[column] = menu["_item_key"].map(catalog_by_item[column])
+    for column in catalog.columns:
+        if column.startswith("_") and column.endswith("_key") and column != "_item_key":
+            menu[column] = menu["_item_key"].map(catalog_by_item[column])
+
+    findings: list[dict[str, str]] = []
+    unverified: set[str] = set()
+
+    def report(rule: str, day: date | str, meal: str, item: str, detail: str) -> None:
+        findings.append({
+            "regra": rule,
+            "data": day if isinstance(day, str) else day.isoformat(),
+            "refeicao": meal,
+            "item": item,
+            "detalhe": detail,
+        })
+
+    def window_rows(day: date, meal: str | None = None) -> pd.DataFrame:
+        start = day - timedelta(days=6)
+        selected = menu[(menu["data"] >= start) & (menu["data"] <= day)]
+        if meal is not None:
+            selected = selected[selected["refeicao"] == meal]
+        return selected
+
+    for day in sorted(month_days):
+        day_rows = menu[menu["data"] == day]
+        actual_meals = set(day_rows["refeicao"])
+        for meal in sorted(set(_served_meals(day)) - actual_meals):
+            report("E1-E3", day, meal, "", "Refeição esperada sem prato principal.")
+        for meal in sorted(actual_meals - set(_served_meals(day))):
+            report("E1-E3", day, meal, "", "Refeição não prevista para este dia.")
+        for meal in _served_meals(day):
+            slot = day_rows[day_rows["refeicao"] == meal]
+            for category in sorted(PRINCIPAL_CATEGORIES):
+                count = int((slot["categoria"] == category).sum())
+                if count != 1:
+                    report(
+                        "E1-E3",
+                        day,
+                        meal,
+                        "",
+                        f"Categoria {category}: esperado 1 item, encontrado {count}.",
+                    )
+
+        lunch = day_rows[day_rows["refeicao"] == "Almoco"]
+        dinner = day_rows[day_rows["refeicao"] == "Janta"]
+        pp1_lunch = lunch[lunch["categoria"] == "prato_principal_1"]
+        pp1_dinner = dinner[dinner["categoria"] == "prato_principal_1"]
+        if not pp1_lunch.empty and not pp1_dinner.empty:
+            specifications = (
+                set(pp1_lunch["_especificacao_key"]) - {""}
+            ) & (set(pp1_dinner["_especificacao_key"]) - {""})
+            for specification in sorted(specifications):
+                report("PP2T", day, "Almoco/Janta", "",
+                       f"Tipo de prato principal repetido: {specification}.")
+
+        soy_count = int(day_rows[
+            (day_rows["categoria"] == "prato_principal_2")
+            & day_rows["_especificacao_key"].isin(SOY_SPECIFICATIONS)
+        ].shape[0])
+        if soy_count > 1:
+            report("OP4", day, "Almoco/Janta", "",
+                   "Opções à base de soja aparecem mais de uma vez no dia.")
+
+        pp2_products = set(
+            day_rows.loc[
+                day_rows["categoria"] == "prato_principal_2", "_produto_key"
+            ]
+        ) - {""}
+        pp1_products = set(
+            day_rows.loc[
+                day_rows["categoria"] == "prato_principal_1", "_produto_key"
+            ]
+        ) - {""}
+        for product in sorted(pp2_products & pp1_products):
+            report("O2", day, "Almoco/Janta", "",
+                   f"Produto do prato principal 2 também aparece no prato principal 1: {product}.")
+
+        if "a_base_de_ovos" in catalog:
+            egg_items = set(catalog.loc[
+                pd.to_numeric(catalog["a_base_de_ovos"], errors="coerce") == 1,
+                "_item_key",
+            ])
+            for meal, rule in (("Almoco", "OP2"), ("Janta", "OP3")):
+                rows = window_rows(day, meal)
+                count = int((
+                    rows["_item_key"].isin(egg_items)
+                    & (rows["categoria"] == "prato_principal_2")
+                ).sum())
+                if count > 2:
+                    violating_rows = rows[
+                        rows["_item_key"].isin(egg_items)
+                        & (rows["categoria"] == "prato_principal_2")
+                    ]
+                    report(rule, day, meal, "",
+                           f"Opções com ovos aparecem {count} vezes; máximo 2. "
+                           f"{_occurrence_dates(violating_rows)}")
+
+    for rule, category in (
+        ("PP1", "prato_principal_1"),
+        ("OP1", "prato_principal_2"),
+    ):
+        candidates = catalog[catalog["_categoria_key"] == category]
+        for item_key in candidates["_item_key"]:
+            display_name = str(catalog_by_item.loc[item_key, "item"])
+            for day in sorted(month_days):
+                for meal in ("Almoco", "Janta"):
+                    rows = window_rows(day, meal)
+                    count = int((
+                        (rows["_item_key"] == item_key)
+                        & (rows["categoria"] == category)
+                    ).sum())
+                    if count > 1:
+                        violating_rows = rows[
+                            (rows["_item_key"] == item_key)
+                            & (rows["categoria"] == category)
+                        ]
+                        report(rule, day, meal, display_name,
+                               f"Item aparece {count} vezes na janela móvel de 7 dias. "
+                               f"{_occurrence_dates(violating_rows)}")
+
+    for day in sorted(month_days):
+        previous_dinner = menu[
+            (menu["data"] == day - timedelta(days=1))
+            & (menu["refeicao"] == "Janta")
+            & (menu["categoria"] == "prato_principal_1")
+        ]
+        today_lunch = menu[
+            (menu["data"] == day)
+            & (menu["refeicao"] == "Almoco")
+            & (menu["categoria"] == "prato_principal_1")
+        ]
+        specifications = (
+            set(previous_dinner["_especificacao_key"]) - {""}
+        ) & (set(today_lunch["_especificacao_key"]) - {""})
+        for specification in sorted(specifications):
+            report("PP6", day, "Almoco", "",
+                   f"Especificação repetida após a janta anterior: {specification}.")
+
+    if "embutido" in catalog:
+        embutido_items = set(catalog.loc[
+            pd.to_numeric(catalog["embutido"], errors="coerce") == 1,
+            "_item_key",
+        ])
+        for day in sorted(month_days):
+            selected = window_rows(day)
+            selected = selected[
+                selected["_item_key"].isin(embutido_items)
+                & (selected["categoria"] == "prato_principal_1")
+            ]
+            if {"Almoco", "Janta"}.issubset(set(selected["refeicao"])):
+                report("PP4/PP5", day, "Almoco/Janta", "",
+                       "Há embutido no almoço e no jantar na janela móvel de 7 dias. "
+                       f"{_occurrence_dates(selected)}")
+
+    for product, (lunch_limit, dinner_limit) in COTA_MENSAL_PRODUTO_CARNE.items():
+        if not (
+            (catalog["_categoria_key"] == "prato_principal_1")
+            & (catalog["_produto_key"] == product)
+        ).any():
+            continue
+        group = menu[
+            (menu["categoria"] == "prato_principal_1")
+            & (menu["_produto_key"] == product)
+        ]
+        if len(group) < 1:
+            report("T06min", first_day, "", product,
+                   "O produto precisa aparecer ao menos uma vez no mês.")
+        for meal, limit in (("Almoco", lunch_limit), ("Janta", dinner_limit)):
+            count = int((group["refeicao"] == meal).sum())
+            if count > limit:
+                violating_rows = group[group["refeicao"] == meal]
+                report("T06max", summary_day, meal, product,
+                       f"Limite {limit}; encontrado {count}. "
+                       f"{_occurrence_dates(violating_rows)}")
+
+    for specification, (lunch_quota, dinner_limit) in COTA_MENSAL_ESPECIFICACAO.items():
+        if not (
+            (catalog["_categoria_key"] == "prato_principal_2")
+            & (catalog["_especificacao_key"] == specification)
+        ).any():
+            continue
+        group = menu[
+            (menu["categoria"] == "prato_principal_2")
+            & (menu["_especificacao_key"] == specification)
+        ]
+        lunch_count = int((group["refeicao"] == "Almoco").sum())
+        dinner_count = int((group["refeicao"] == "Janta").sum())
+        if lunch_count != lunch_quota:
+            violating_rows = group[group["refeicao"] == "Almoco"]
+            violation_day: date | str = (
+                "Não aparece em nenhum dia"
+                if lunch_count == 0
+                else summary_day
+            )
+            if lunch_count < lunch_quota:
+                detail = (
+                    f"Cota mensal insuficiente no almoço: a especificação "
+                    f"{specification} deve aparecer exatamente {lunch_quota} vez(es); "
+                    f"encontrada {lunch_count} vez(es)."
+                )
+            else:
+                detail = (
+                    f"Cota mensal excedida no almoço: a especificação "
+                    f"{specification} deve aparecer exatamente {lunch_quota} vez(es); "
+                    f"encontrada {lunch_count} vez(es)."
+                )
+            report("T07", violation_day, "Almoco", specification,
+                   f"{detail} "
+                   f"{_occurrence_dates(violating_rows)}")
+        if dinner_count > dinner_limit:
+            violating_rows = group[group["refeicao"] == "Janta"]
+            report("T07", summary_day, "Janta", specification,
+                   f"Cota mensal excedida no jantar: a especificação "
+                   f"{specification} permite no máximo {dinner_limit} vez(es); "
+                   f"encontrada {dinner_count} vez(es). "
+                   f"{_occurrence_dates(violating_rows)}")
+
+    scored_rows = menu.copy()
+    if "origem_preferencia" in scored_rows:
+        imputed_rows = scored_rows[
+            scored_rows["origem_preferencia"] == "imputado_neutro"
+        ]
+        if not imputed_rows.empty:
+            unverified.add(
+                "Preferência DML: "
+                f"{len(imputed_rows)} ocorrências usam P=5.5 neutro."
+            )
+    preference = float(scored_rows["P"].sum()) if not scored_rows.empty else 0.0
+
+    penalty_1 = 0.0
+    penalty_2 = 0.0
+    penalty_3 = 0.0
+    bonus_1 = 0.0
+    for day in sorted(month_days):
+        for meal in ("Almoco", "Janta"):
+            slot = menu[
+                (menu["data"] == day) & (menu["refeicao"] == meal)
+            ]
+            pp1 = slot[slot["categoria"] == "prato_principal_1"]
+            pp2 = slot[slot["categoria"] == "prato_principal_2"]
+            if len(pp1) == 1 and len(pp2) == 1:
+                excess = float(pp2.iloc[0]["P"] - pp1.iloc[0]["P"] - 1.0)
+                penalty_2 += max(0.0, excess)
+                prep1 = normalize(pp1.iloc[0].get("_preparo_key", ""))
+                prep2 = normalize(pp2.iloc[0].get("_preparo_key", ""))
+                if prep1 and prep1 == prep2:
+                    bonus_1 += 5.0
+
+    for _, row in scored_rows.iterrows():
+        later = row["data"] + timedelta(days=7)
+        if later in month_days:
+            matches = scored_rows[
+                (scored_rows["data"] == later)
+                & (scored_rows["refeicao"] == row["refeicao"])
+                & (scored_rows["_item_key"] == row["_item_key"])
+            ]
+            if not matches.empty:
+                penalty_3 += 6.0
+
+    if "preparo" not in catalog or catalog["preparo"].isna().all():
+        unverified.add("PEN1/BON1: falta a classificação culinária preparo.")
+    elif "_preparo_key" in catalog:
+        slots = [
+            (day, meal)
+            for day in sorted(month_days)
+            for meal in ("Almoco", "Janta")
+            if meal in _served_meals(day)
+        ]
+        for slot_index, (day, meal) in enumerate(slots):
+            slot = menu[
+                (menu["data"] == day) & (menu["refeicao"] == meal)
+            ]
+            prep_counts = slot["_preparo_key"].replace("", pd.NA).dropna().value_counts()
+            for prep, count in prep_counts.items():
+                pp1_count = int((
+                    (slot["_preparo_key"] == prep)
+                    & (slot["categoria"] == "prato_principal_1")
+                ).sum())
+                pp2_count = int((
+                    (slot["_preparo_key"] == prep)
+                    & (slot["categoria"] == "prato_principal_2")
+                ).sum())
+                matching_bonus = int(pp1_count == 1 and pp2_count == 1)
+                penalty_1 += 50.0 * max(0, int(count) - 1 - matching_bonus)
+            for distance in range(1, 5):
+                next_index = slot_index + distance
+                if next_index >= len(slots):
+                    break
+                next_day, next_meal = slots[next_index]
+                next_slot = menu[
+                    (menu["data"] == next_day)
+                    & (menu["refeicao"] == next_meal)
+                ]
+                current_preps = set(slot["_preparo_key"]) - {""}
+                next_preps = set(next_slot["_preparo_key"]) - {""}
+                penalty_1 += 25.0 / distance * len(current_preps & next_preps)
+
+    objective_partial = preference + bonus_1 - penalty_1 - penalty_2 - penalty_3
+    p_varies = bool(not scored_rows.empty and scored_rows["P"].nunique() > 1)
+    if not p_varies:
+        unverified.add("Preferência: P não varia entre os pratos principais avaliados.")
+
+    complete_objective_inputs = (
+        p_varies
+        and "preparo" in catalog
+        and catalog["preparo"].notna().any()
+        and (
+            "origem_preferencia" not in scored_rows
+            or not scored_rows["origem_preferencia"].eq("imputado_neutro").any()
+        )
+    )
+    score_100 = None
+    if complete_objective_inputs:
+        score_upper_bound = 0.0
+        for day in sorted(month_days):
+            for meal in _served_meals(day):
+                for category in sorted(PRINCIPAL_CATEGORIES):
+                    items = catalog[catalog["_categoria_key"] == category]
+                    if not items.empty:
+                        score_upper_bound += float(items["P"].max())
+                score_upper_bound += 5.0
+        if score_upper_bound > 0:
+            score_100 = max(
+                0.0,
+                min(100.0, 100.0 * objective_partial / score_upper_bound),
+            )
+
+    preference_index = None
+    if not scored_rows.empty:
+        preference_index = max(
+            0.0,
+            min(100.0, 100.0 * (float(scored_rows["P"].mean()) - 1.0) / 9.0),
+        )
+
+    preference_scores = scored_rows[
+        [
+            column for column in (
+                "data", "refeicao", "item", "categoria", "P",
+                "coeficiente_dml", "origem_preferencia",
+            ) if column in scored_rows
+        ]
+    ].copy()
+    violations = pd.DataFrame(
+        findings,
+        columns=["regra", "data", "refeicao", "item", "detalhe"],
+    )
+    return {
+        "violations": violations,
+        "unverified": sorted(unverified),
+        "catalog_diagnostics": {
+            "itens_avaliados": int(len(catalog)),
+            "categorias_avaliadas": sorted(PRINCIPAL_CATEGORIES),
+        },
+        "components": {
+            "preferencia_P": preference,
+            "bonus_BON1": bonus_1,
+            "penalidade_PEN1": penalty_1,
+            "penalidade_PEN2": penalty_2,
+            "penalidade_PEN3": penalty_3,
+            "objetivo_parcial": objective_partial,
+            "indice_preferencia_0_100": preference_index,
+            "nota_objetivo_0_100": score_100,
+            "nota_objetivo_completa": complete_objective_inputs,
+            "itens_com_escore_DML": (
+                int(scored_rows["origem_preferencia"].eq("dml").sum())
+                if "origem_preferencia" in scored_rows else 0
+            ),
+            "itens_com_escore_imputado": (
+                int(scored_rows["origem_preferencia"].eq("imputado_neutro").sum())
+                if "origem_preferencia" in scored_rows else 0
+            ),
+        },
+        "preference_scores": preference_scores,
+        "status": "incompleto" if unverified else (
+            "com violações" if not violations.empty else "sem violações"
+        ),
+    }
+
+
 def evaluate_menu(
+    catalog: pd.DataFrame,
+    menu: pd.DataFrame,
+    year: int,
+    month: int,
+) -> dict[str, object]:
+    return evaluate_principal_menu(catalog, menu, year, month)
+
+
+def evaluate_menu_full(
     catalog: pd.DataFrame,
     menu: pd.DataFrame,
     year: int,
@@ -257,6 +697,7 @@ def evaluate_menu(
     ].copy()
     month_days = _weekdays_present(year, month)
     first_day, last_day = min(month_days), max(month_days)
+    summary_day = _monthly_summary_day(month_days)
     if (menu["data"] > last_day).any():
         raise ValueError("O CSV contém datas posteriores ao mês avaliado.")
 
@@ -281,11 +722,11 @@ def evaluate_menu(
     findings: list[dict[str, str]] = []
     unverified: set[str] = set()
 
-    def report(rule: str, day: date, meal: str, item: str, detail: str) -> None:
+    def report(rule: str, day: date | str, meal: str, item: str, detail: str) -> None:
         findings.append(
             {
                 "regra": rule,
-                "data": day.isoformat(),
+                "data": day if isinstance(day, str) else day.isoformat(),
                 "refeicao": meal,
                 "item": item,
                 "detalhe": detail,
@@ -390,8 +831,13 @@ def evaluate_menu(
                     ((rows["_item_key"] == item_key) & (rows["categoria"] == category)).sum()
                 )
                 if count > 1:
+                    violating_rows = rows[
+                        (rows["_item_key"] == item_key)
+                        & (rows["categoria"] == category)
+                    ]
                     report(rule, day, meal_filter or "Almoco/Janta", display_name,
-                           f"Item aparece {count} vezes na janela móvel de 7 dias.")
+                           f"Item aparece {count} vezes na janela móvel de 7 dias. "
+                           f"{_occurrence_dates(violating_rows)}")
 
     if "grao_em_conserva" in catalog:
         grain_items = set(
@@ -415,8 +861,13 @@ def evaluate_menu(
                         ).sum()
                     )
                     if count > 1:
+                        violating_rows = window_rows(day, meal)
+                        violating_rows = violating_rows[
+                            violating_rows["_item_key"] == item_key
+                        ]
                         report("3S1", day, meal, display_name,
-                               f"Item aparece {count} vezes na janela móvel de 7 dias.")
+                               f"Item aparece {count} vezes na janela móvel de 7 dias. "
+                               f"{_occurrence_dates(violating_rows)}")
         for meal, rule in (("Almoco", "3S2"), ("Janta", "3S3")):
             for day in sorted(month_days):
                 rows = window_rows(day, meal)
@@ -427,8 +878,10 @@ def evaluate_menu(
                     ).sum()
                 )
                 if count > 2:
+                    violating_rows = rows[rows["_item_key"].isin(grain_items)]
                     report(rule, day, meal, "",
-                           f"Grãos em conserva aparecem {count} vezes; máximo 2.")
+                           f"Grãos em conserva aparecem {count} vezes; máximo 2. "
+                           f"{_occurrence_dates(violating_rows)}")
     else:
         unverified.add("3S1/3S2/3S3: falta a coluna grao_em_conserva.")
     if "a_base_de_ovos" not in catalog:
@@ -465,8 +918,10 @@ def evaluate_menu(
             rows = window_rows(day, meal)
             count = int((rows["_item_key"] == "alface").sum())
             if count > 2:
+                violating_rows = rows[rows["_item_key"] == "alface"]
                 report("1S2/1S3", day, meal, "alface",
-                       f"Alface aparece {count} vezes na janela móvel; máximo 2.")
+                       f"Alface aparece {count} vezes na janela móvel; máximo 2. "
+                       f"{_occurrence_dates(violating_rows)}")
     first_weekday = first_day.weekday()
     for offset in range((7 - first_weekday) % 7, len(month_days), 7):
         week_start = first_day + timedelta(days=offset)
@@ -556,8 +1011,14 @@ def evaluate_menu(
                     ).sum()
                 )
                 if count > 2:
+                    violating_rows = window_rows(day, meal)
+                    violating_rows = violating_rows[
+                        violating_rows["_item_key"].isin(egg_items)
+                        & (violating_rows["categoria"] == "prato_principal_2")
+                    ]
                     report(rule, day, meal, "",
-                           f"Opções com ovos aparecem {count} vezes; máximo 2.")
+                           f"Opções com ovos aparecem {count} vezes; máximo 2. "
+                           f"{_occurrence_dates(violating_rows)}")
 
     # PP6: especificação da janta não repete no almoço do dia seguinte.
     for day in sorted(month_days):
@@ -592,7 +1053,8 @@ def evaluate_menu(
             used_meals = set(selected["refeicao"])
             if {"Almoco", "Janta"}.issubset(used_meals):
                 report("PP4/PP5", day, "Almoco/Janta", "",
-                       "Há embutido no almoço e no jantar na janela móvel de 7 dias.")
+                       "Há embutido no almoço e no jantar na janela móvel de 7 dias. "
+                       f"{_occurrence_dates(selected)}")
 
     # O3 e FF4/FF5 dependem de atributos que não existem no catálogo antigo.
     if "fritura" in catalog:
@@ -604,8 +1066,10 @@ def evaluate_menu(
         )
         fried_count = int(month_menu["_item_key"].isin(fried_items).sum())
         if fried_count > 4:
+            violating_rows = month_menu[month_menu["_item_key"].isin(fried_items)]
             report("O3", last_day, "", "",
-                   f"Itens fritos aparecem {fried_count} vezes; máximo 4 no mês.")
+                   f"Itens fritos aparecem {fried_count} vezes; máximo 4 no mês. "
+                   f"{_occurrence_dates(violating_rows)}")
 
     if "creme_maionese" in catalog:
         mayonnaise_items = set(
@@ -622,8 +1086,13 @@ def evaluate_menu(
                 ).sum()
             )
             if count != 2:
+                violating_rows = month_menu[
+                    month_menu["_item_key"].isin(mayonnaise_items)
+                    & (month_menu["refeicao"] == meal)
+                ]
                 report("FF4/FF5", last_day, meal, "",
-                       f"Esperado 2 saladas com maionese; encontrado {count}.")
+                       f"Esperado 2 saladas com maionese; encontrado {count}. "
+                       f"{_occurrence_dates(violating_rows)}")
 
     # T06, T07 e T08: cotas mensais implementadas no modelo de referência.
     for product, (lunch_limit, dinner_limit) in COTA_MENSAL_PRODUTO_CARNE.items():
@@ -642,8 +1111,10 @@ def evaluate_menu(
         for meal, limit in (("Almoco", lunch_limit), ("Janta", dinner_limit)):
             count = int((group["refeicao"] == meal).sum())
             if count > limit:
+                violating_rows = group[group["refeicao"] == meal]
                 report("T06max", last_day, meal, product,
-                       f"Limite {limit}; encontrado {count}.")
+                       f"Limite {limit}; encontrado {count}. "
+                       f"{_occurrence_dates(violating_rows)}")
 
     for specification, (lunch_quota, dinner_limit) in COTA_MENSAL_ESPECIFICACAO.items():
         if not (
@@ -658,11 +1129,34 @@ def evaluate_menu(
         lunch_count = int((group["refeicao"] == "Almoco").sum())
         dinner_count = int((group["refeicao"] == "Janta").sum())
         if lunch_count != lunch_quota:
-            report("T07", last_day, "Almoco", specification,
-                   f"Esperado {lunch_quota}; encontrado {lunch_count}.")
+            violating_rows = group[group["refeicao"] == "Almoco"]
+            violation_day: date | str = (
+                "Não aparece em nenhum dia"
+                if lunch_count == 0
+                else summary_day
+            )
+            if lunch_count < lunch_quota:
+                detail = (
+                    f"Cota mensal insuficiente no almoço: a especificação "
+                    f"{specification} deve aparecer exatamente {lunch_quota} vez(es); "
+                    f"encontrada {lunch_count} vez(es)."
+                )
+            else:
+                detail = (
+                    f"Cota mensal excedida no almoço: a especificação "
+                    f"{specification} deve aparecer exatamente {lunch_quota} vez(es); "
+                    f"encontrada {lunch_count} vez(es)."
+                )
+            report("T07", violation_day, "Almoco", specification,
+                   f"{detail} "
+                   f"{_occurrence_dates(violating_rows)}")
         if dinner_count > dinner_limit:
-            report("T07", last_day, "Janta", specification,
-                   f"Limite {dinner_limit}; encontrado {dinner_count}.")
+            violating_rows = group[group["refeicao"] == "Janta"]
+            report("T07", summary_day, "Janta", specification,
+                   f"Cota mensal excedida no jantar: a especificação "
+                   f"{specification} permite no máximo {dinner_limit} vez(es); "
+                   f"encontrada {dinner_count} vez(es). "
+                   f"{_occurrence_dates(violating_rows)}")
 
     for composition, (lunch_quota, dinner_limit) in COTA_MENSAL_COMPOSICAO.items():
         if not (
@@ -677,11 +1171,15 @@ def evaluate_menu(
         lunch_count = int((group["refeicao"] == "Almoco").sum())
         dinner_count = int((group["refeicao"] == "Janta").sum())
         if lunch_count != lunch_quota:
+            violating_rows = group[group["refeicao"] == "Almoco"]
             report("T08", last_day, "Almoco", composition,
-                   f"Esperado {lunch_quota}; encontrado {lunch_count}.")
+                   f"Esperado {lunch_quota}; encontrado {lunch_count}. "
+                   f"{_occurrence_dates(violating_rows)}")
         if dinner_count > dinner_limit:
+            violating_rows = group[group["refeicao"] == "Janta"]
             report("T08", last_day, "Janta", composition,
-                   f"Limite {dinner_limit}; encontrado {dinner_count}.")
+                   f"Limite {dinner_limit}; encontrado {dinner_count}. "
+                   f"{_occurrence_dates(violating_rows)}")
 
     # PEN1/PEN2/PEN3 e BON1: componentes da função objetivo.
     scored_rows = month_menu[

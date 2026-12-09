@@ -53,9 +53,9 @@ class PreferenceScoreTests(unittest.TestCase):
         area1 = apply_preference_scores(self.catalog, self.scores, "area1")
         area2 = apply_preference_scores(self.catalog, self.scores, "area2")
 
-        self.assertEqual(area1["P"].tolist(), [10.0, 5.5])
-        self.assertEqual(area1["origem_preferencia"].tolist(), ["dml", "imputado_neutro"])
-        self.assertEqual(area2["P"].tolist(), [1.0, 5.5])
+        self.assertEqual(area1["P"].tolist(), [10.0])
+        self.assertEqual(area1["origem_preferencia"].tolist(), ["dml"])
+        self.assertEqual(area2["P"].tolist(), [1.0])
 
     def test_missing_item_score_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Faltam escores DML"):
@@ -78,6 +78,8 @@ class PreferenceScoreTests(unittest.TestCase):
 
     def test_evaluation_returns_item_scores_and_reports_neutral_values(self):
         catalog = self.catalog.copy()
+        catalog.loc[1, "categoria"] = "prato_principal_2"
+        catalog.loc[1, "_categoria_key"] = "prato_principal_2"
         catalog["P"] = [10.0, 5.5]
         catalog["origem_preferencia"] = ["dml", "imputado_neutro"]
         catalog["coeficiente_dml"] = [0.4, None]
@@ -103,6 +105,8 @@ class PreferenceScoreTests(unittest.TestCase):
 
     def test_breakfast_rows_are_ignored_even_when_unknown_to_catalog(self):
         catalog = self.catalog.copy()
+        catalog.loc[1, "categoria"] = "prato_principal_2"
+        catalog.loc[1, "_categoria_key"] = "prato_principal_2"
         catalog["P"] = [10.0, 5.5]
         catalog["origem_preferencia"] = ["dml", "imputado_neutro"]
         catalog["coeficiente_dml"] = [0.4, None]
@@ -141,6 +145,87 @@ class PreferenceScoreTests(unittest.TestCase):
 
         self.assertEqual(len(menu), 1)
         self.assertEqual(menu.iloc[0]["refeicao"], "Almoco")
+
+    def test_evaluation_ignores_categories_and_items_outside_principals(self):
+        catalog = self.catalog.copy()
+        catalog.loc[1, "categoria"] = "prato_principal_2"
+        catalog.loc[1, "_categoria_key"] = "prato_principal_2"
+        catalog["P"] = [10.0, 5.5]
+        catalog["origem_preferencia"] = ["dml", "imputado_neutro"]
+        catalog["coeficiente_dml"] = [0.4, None]
+        catalog["grupo_dml"] = ["frango", ""]
+        for column in ("_especificacao_key", "_composicao_key", "_produto_key"):
+            catalog[column] = ""
+        menu = pd.DataFrame(
+            [
+                {"data": date(2026, 5, 4), "refeicao": "Almoco", "item": "Frango"},
+                {"data": date(2026, 5, 4), "refeicao": "Almoco", "item": "Arroz"},
+                {"data": date(2026, 5, 4), "refeicao": "Almoco", "item": "Item ignorado"},
+                {"data": date(2026, 5, 4), "refeicao": "Janta", "item": "Arroz"},
+            ]
+        )
+
+        result = evaluate_menu(catalog, menu, 2026, 5)
+
+        self.assertEqual(result["components"]["preferencia_P"], 21.0)
+        self.assertEqual(
+            set(result["preference_scores"]["categoria"]),
+            {"prato_principal_1", "prato_principal_2"},
+        )
+        self.assertNotIn("Item ignorado", result["preference_scores"]["item"].tolist())
+
+    def test_t07_uses_last_served_day_instead_of_sunday(self):
+        catalog = self.catalog.copy()
+        catalog.loc[1, "categoria"] = "prato_principal_2"
+        catalog.loc[1, "_categoria_key"] = "prato_principal_2"
+        catalog["P"] = [10.0, 5.5]
+        catalog["origem_preferencia"] = ["dml", "imputado_neutro"]
+        catalog["coeficiente_dml"] = [0.4, None]
+        catalog["grupo_dml"] = ["frango", ""]
+        catalog["_especificacao_key"] = ["", "massa com queijo"]
+        catalog["_composicao_key"] = ""
+        catalog["_produto_key"] = ""
+        menu = pd.DataFrame(
+            [
+                {"data": date(2026, 5, 4), "refeicao": "Almoco", "item": "Frango"},
+                {"data": date(2026, 5, 4), "refeicao": "Almoco", "item": "Arroz"},
+                {"data": date(2026, 5, 11), "refeicao": "Almoco", "item": "Arroz"},
+            ]
+        )
+
+        result = evaluate_menu(catalog, menu, 2026, 5)
+        t07 = result["violations"][result["violations"]["regra"] == "T07"]
+
+        self.assertFalse(t07.empty)
+        self.assertTrue(t07["data"].ne("2026-05-31").all())
+        self.assertTrue(
+            t07["detalhe"].str.contains("Cota mensal").any()
+        )
+        self.assertTrue(
+            t07["detalhe"].str.contains("11/05/2026").any()
+        )
+
+    def test_t07_reports_no_occurrences_without_a_date(self):
+        catalog = self.catalog.copy()
+        catalog.loc[1, "categoria"] = "prato_principal_2"
+        catalog.loc[1, "_categoria_key"] = "prato_principal_2"
+        catalog["P"] = [10.0, 5.5]
+        catalog["origem_preferencia"] = ["dml", "imputado_neutro"]
+        catalog["coeficiente_dml"] = [0.4, None]
+        catalog["grupo_dml"] = ["frango", ""]
+        catalog["_especificacao_key"] = ["", "massa com queijo"]
+        catalog["_composicao_key"] = ""
+        catalog["_produto_key"] = ""
+        menu = pd.DataFrame(
+            [
+                {"data": date(2026, 5, 4), "refeicao": "Almoco", "item": "Frango"},
+            ]
+        )
+
+        result = evaluate_menu(catalog, menu, 2026, 5)
+        t07 = result["violations"][result["violations"]["regra"] == "T07"]
+
+        self.assertTrue((t07["data"] == "Não aparece em nenhum dia").any())
 
 
 if __name__ == "__main__":
